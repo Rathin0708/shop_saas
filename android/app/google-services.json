@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "294776262464",
+    "project_id": "shop-management-saas",
+    "storage_bucket": "shop-management-saas.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:294776262464:android:365631d54585f1d4c3f4a5",
+        "android_client_info": {
+          "package_name": "com.example.shop_managment_system"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCLsdYnmaRm0Ri-FHtWVQUtN-6mDRtmqN8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
