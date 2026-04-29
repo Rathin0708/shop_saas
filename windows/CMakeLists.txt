@@ -1,5 +1,15 @@
 # Project-level configuration.
 cmake_minimum_required(VERSION 3.14)
+
+# Fix for Firebase SDK CMake compatibility
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+if(POLICY CMP0048)
+  cmake_policy(SET CMP0048 NEW)
+endif()
+if(POLICY CMP0000)
+  cmake_policy(SET CMP0000 NEW)
+endif()
+
 project(shop_managment_system LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
