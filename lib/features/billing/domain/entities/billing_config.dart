@@ -6,6 +6,10 @@ class BillingConfig extends Equatable {
   final List<BillingField> fields;
   final Map<String, bool> features;
   final BillingLogic logic;
+  final bool showCustomerInfo;
+  final bool showStock;
+  final bool allowDiscount;
+  final List<String> extraCharges;
 
   const BillingConfig({
     required this.shopType,
@@ -13,7 +17,22 @@ class BillingConfig extends Equatable {
     required this.fields,
     required this.features,
     required this.logic,
+    this.showCustomerInfo = false,
+    this.showStock = true,
+    this.allowDiscount = false,
+    this.extraCharges = const [],
   });
+
+  const BillingConfig.simple({
+    required this.shopType,
+    this.showCustomerInfo = false,
+    this.showStock = true,
+    this.allowDiscount = false,
+    this.extraCharges = const [],
+  }) : layout = 'quick',
+       fields = const [],
+       features = const {},
+       logic = const BillingLogic();
 
   factory BillingConfig.fromMap(Map<String, dynamic> map) {
     return BillingConfig(
@@ -22,6 +41,10 @@ class BillingConfig extends Equatable {
       fields: (map['fields'] as List?)?.map((f) => BillingField.fromMap(Map<String, dynamic>.from(f))).toList() ?? [],
       features: Map<String, bool>.from(map['features'] ?? {}),
       logic: BillingLogic.fromMap(Map<String, dynamic>.from(map['logic'] ?? {})),
+      showCustomerInfo: map['showCustomerInfo'] ?? false,
+      showStock: map['showStock'] ?? true,
+      allowDiscount: map['allowDiscount'] ?? false,
+      extraCharges: (map['extraCharges'] as List?)?.map((e) => e.toString()).toList() ?? [],
     );
   }
 
@@ -32,11 +55,15 @@ class BillingConfig extends Equatable {
       'fields': fields.map((f) => f.toMap()).toList(),
       'features': features,
       'logic': logic.toMap(),
+      'showCustomerInfo': showCustomerInfo,
+      'showStock': showStock,
+      'allowDiscount': allowDiscount,
+      'extraCharges': extraCharges,
     };
   }
 
   @override
-  List<Object?> get props => [shopType, layout, fields, features, logic];
+  List<Object?> get props => [shopType, layout, fields, features, logic, showCustomerInfo, showStock, allowDiscount, extraCharges];
 }
 
 class BillingField extends Equatable {

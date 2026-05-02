@@ -10,8 +10,11 @@ import 'package:shop_managment_system/features/inventory/presentation/providers/
 import 'package:shop_managment_system/features/settings/presentation/providers/settings_provider.dart';
 import 'package:shop_managment_system/core/theme/app_theme.dart';
 import 'package:shop_managment_system/core/widgets/reusable_widgets.dart';
+import 'package:shop_managment_system/core/widgets/error_boundary.dart';
+import 'package:shop_managment_system/core/utils/chart_error_zone.dart';
 import 'package:shop_managment_system/core/services/invoice_service.dart';
 import 'package:shop_managment_system/core/services/whatsapp_service.dart';
+import 'package:shop_managment_system/features/billing/presentation/widgets/service_details_form.dart';
 
 class BillingScreen extends ConsumerStatefulWidget {
   const BillingScreen({super.key});
@@ -20,7 +23,7 @@ class BillingScreen extends ConsumerStatefulWidget {
   ConsumerState<BillingScreen> createState() => _BillingScreenState();
 }
 
-class _BillingScreenState extends ConsumerState<BillingScreen> {
+class _BillingScreenState extends ConsumerState<BillingScreen> with SafeDisposeMixin, AggressiveChartErrorMixin {
   final _customerNameController = TextEditingController();
   final _customerPhoneController = TextEditingController();
   final _searchController = TextEditingController();
@@ -73,10 +76,11 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
       return p.name.toLowerCase().contains(query) || (p.barcode?.contains(query) ?? false);
     }).toList();
 
-    return KeyboardListener(
-      focusNode: FocusNode(),
-      onKeyEvent: _handleKeyEvent,
-      child: Scaffold(
+    return ErrorBoundary(
+      child: KeyboardListener(
+        focusNode: FocusNode(),
+        onKeyEvent: _handleKeyEvent,
+        child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: Colors.white,
@@ -254,6 +258,12 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
                     ),
                   ),
                   
+                  // Special Service Details (only for service centers)
+                  if (billingState.config?.shopType == 'service_center') ...[
+                    const ServiceDetailsForm(),
+                    const SizedBox(height: 32),
+                  ],
+
                   // Checkout Action
                   Container(
                     padding: const EdgeInsets.all(24),
@@ -272,6 +282,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

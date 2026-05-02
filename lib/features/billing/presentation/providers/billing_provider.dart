@@ -16,6 +16,7 @@ class BillingState {
   final double taxPercent;
   final Map<String, double> extraChargesValues;
   final String paymentMethod; // ← NEW: persisted per session
+  final ServiceData? currentServiceData;
 
   BillingState({
     this.currentItems = const [],
@@ -26,6 +27,7 @@ class BillingState {
     this.taxPercent = 0.0,
     this.extraChargesValues = const {},
     this.paymentMethod = 'Cash',
+    this.currentServiceData,
   });
 
   double get subtotal => currentItems.fold(0, (sum, item) => sum + item.total);
@@ -48,6 +50,7 @@ class BillingState {
     double? taxPercent,
     Map<String, double>? extraChargesValues,
     String? paymentMethod,
+    ServiceData? currentServiceData,
   }) {
     return BillingState(
       currentItems: currentItems ?? this.currentItems,
@@ -58,6 +61,7 @@ class BillingState {
       taxPercent: taxPercent ?? this.taxPercent,
       extraChargesValues: extraChargesValues ?? this.extraChargesValues,
       paymentMethod: paymentMethod ?? this.paymentMethod,
+      currentServiceData: currentServiceData ?? this.currentServiceData,
     );
   }
 }
@@ -98,15 +102,20 @@ class BillingNotifier extends StateNotifier<BillingState> {
 
   Future<void> switchShopType(String type) async {
     final configs = {
-      'hotel': const BillingConfig(
-        shopType: 'hotel',
-        layout: 'quick',
-        fields: [
-          BillingField(name: 'notes', type: 'text'),
-        ],
-        features: {'gst': true, 'discount': true, 'tableNumber': true},
-        logic: BillingLogic(extraCharges: ['Service Charge']),
-      ),
+      'hotel': const BillingConfig.simple(
+          shopType: 'hotel',
+          showCustomerInfo: true,
+          showStock: true,
+          allowDiscount: true,
+          extraCharges: ['Service Charge', 'Labour', 'Delivery'],
+        ),
+        'service_center': const BillingConfig.simple(
+          shopType: 'service_center',
+          showCustomerInfo: true,
+          showStock: false,
+          allowDiscount: true,
+          extraCharges: ['Diagnostic Fee', 'Spare Parts', 'Labour'],
+        ),
       'super_market': const BillingConfig(
         shopType: 'super_market',
         layout: 'table',
@@ -228,6 +237,16 @@ class BillingNotifier extends StateNotifier<BillingState> {
     state = state.copyWith(extraChargesValues: newCharges);
   }
 
+  void updateServiceData(ServiceData data) {
+    state = state.copyWith(currentServiceData: data);
+  }
+
+  void removeItem(int index) {
+    final newList = List<BillItem>.from(state.currentItems);
+    newList.removeAt(index);
+    state = state.copyWith(currentItems: newList);
+  }
+
   void addItem(Product product, {Map<String, dynamic>? dynamicData}) {
     final existingIndex = state.currentItems.indexWhere((item) => item.productId == product.id);
     if (existingIndex != -1) {
@@ -313,6 +332,7 @@ class BillingNotifier extends StateNotifier<BillingState> {
         customerPhone: customerPhone,
         shopType: state.config?.shopType ?? 'general',
         paymentMethod: paymentMethod ?? state.paymentMethod,
+        serviceData: state.currentServiceData,
       );
 
       final box = await LocalDbService.openEncryptedBox(_billsBoxName);
@@ -339,6 +359,7 @@ class BillingNotifier extends StateNotifier<BillingState> {
         discountPercent: 0.0,
         paymentMethod: 'Cash',
         extraChargesValues: {for (var k in state.extraChargesValues.keys) k: 0.0},
+        currentServiceData: null,
       );
       if (customerPhone != null && customerPhone.isNotEmpty) {
         final pMethod = paymentMethod ?? state.paymentMethod;
